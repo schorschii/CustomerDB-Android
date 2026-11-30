@@ -13,8 +13,8 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            minifyEnabled false // enabled only for the google flavor, see androidComponents below
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             applicationVariants.all { variant ->
                 variant.outputs.all { output ->
                     output.outputFileName = 'customerdb.apk'
@@ -39,6 +39,13 @@ android {
         }
     }
     namespace 'de.georgsieber.customerdb'
+}
+
+androidComponents {
+    // enable R8 code shrinking & obfuscation for the Google Play release only
+    beforeVariants(selector().withFlavor(new kotlin.Pair("appstore", "google")).withBuildType("release")) { variantBuilder ->
+        variantBuilder.minifyEnabled = true
+    }
 }
 
 dependencies {
