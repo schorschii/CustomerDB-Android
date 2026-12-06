@@ -5,7 +5,7 @@ android {
         applicationId "de.georgsieber.customerdb"
         minSdk 21
         targetSdk 37
-        compileSdk 36
+        compileSdk 37
         versionCode 102
         versionName "3.12.2"
         multiDexEnabled true
