@@ -157,6 +157,12 @@ public class MainActivity extends Material3AppCompatActivity implements Navigati
         // init toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        toolbar.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int left, int top, int right, int bottom, int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                attachSyncLongClickListener();
+            }
+        });
 
         // init drawer menu
         DrawerLayout drawer = findViewById(R.id.drawerLayoutMain);
@@ -535,6 +541,25 @@ public class MainActivity extends Material3AppCompatActivity implements Navigati
         } else {
             mOptionMenu.findItem(R.id.action_sync).setIcon(getResources().getDrawable(R.drawable.ic_sync_white_24dp));
         }
+        // updating the menu item replaces the long click listener on Android < 8
+        findViewById(R.id.toolbar).post(new Runnable() {
+            @Override
+            public void run() {
+                attachSyncLongClickListener();
+            }
+        });
+    }
+    private void attachSyncLongClickListener() {
+        View syncButton = findViewById(R.id.action_sync);
+        if(syncButton == null) return;
+        syncButton.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                if(isLockActive || isInputOnlyModeActive) return false;
+                dialogResetSync();
+                return true;
+            }
+        });
     }
 
     @Override
@@ -1555,6 +1580,26 @@ public class MainActivity extends Material3AppCompatActivity implements Navigati
                 startActivityForResult(new Intent(me, AboutActivity.class), ABOUT_REQUEST);
             }
         });
+        ad.show();
+    }
+
+    private void dialogResetSync() {
+        if(mRemoteDatabaseConnType != 1 && mRemoteDatabaseConnType != 2) {
+            dialogSyncNotConfigured();
+            return;
+        }
+        AlertDialog.Builder ad = new AlertDialog.Builder(this);
+        ad.setTitle(getResources().getString(R.string.reset_sync_title));
+        ad.setMessage(getResources().getString(R.string.reset_sync_text));
+        ad.setIcon(getResources().getDrawable(R.drawable.ic_warning_orange_24dp));
+        ad.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                mSettings.edit().putLong("last-successful-sync", 0).apply();
+                doSync();
+            }
+        });
+        ad.setNegativeButton(getResources().getString(R.string.abort), null);
         ad.show();
     }
 
